@@ -12,16 +12,19 @@ const raw = await read('profile/data/github.json');
 const sample = !raw;
 const hash = s => createHash('sha1').update(s).digest('hex');
 const rnd = s => parseInt(hash(s).slice(0, 8), 16) / 0xffffffff;
-const data = raw ? JSON.parse(raw) : (() => {
-  const days = Array.from({ length: 365 }, (_, i) => ({ date: new Date(Date.UTC(2025, 11, 23) + i * 864e5).toISOString().slice(0, 10), count: rnd('d' + i) > .55 || (i > 200 && i < 213) ? 1 + Math.floor(rnd('c' + i) * 8) : 0 }));
-  const total = days.reduce((a, d) => a + d.count, 0);
-  return { commits: 240, prs: 12, issues: 7, stars: 3, repos: 6, followers: 10, total, days, languages: { Python: 50, Java: 25, JavaScript: 15, HTML: 10 } };
-})();
+const data = raw ? JSON.parse(raw) : { commits: 0, prs: 0, issues: 0, stars: 0, repos: 0, followers: 0, total: 0, languages: {},
+  days: Array.from({ length: 365 }, (_, i) => ({ date: new Date(Date.now() - (364 - i) * 864e5).toISOString().slice(0, 10), count: 0 })) };
+const show = v => sample ? '–' : v;
 
 // Projetos: os 4 repositórios atualizados mais recentemente; o config.json só personaliza os textos.
 const projects = data.projects?.length
   ? data.projects.map(r => { const mine = cfg.projects.find(p => p.url === r.url); return { ...r, description: r.description || 'Sem descrição ainda', language: r.language || 'Sem linguagem', ...mine }; })
   : cfg.projects.filter(p => !p.example);
+// Sobre: os 4 commits mais recentes. Stack: a do config mais as linguagens novas dos repositórios.
+const about4 = data.log?.length
+  ? data.log.map(c => ({ message: c.message.length > 60 ? c.message.slice(0, 57) + '...' : c.message, date: new Date(c.at).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }) }))
+  : cfg.about;
+const tools = cfg.stack.slice(0, 16);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sq = (x, y, s, fill, extra = '') => `<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${s}" height="${s}" rx="${+(s * .22).toFixed(1)}" fill="${fill}"${extra}/>`;
 // Ciclo de 12s. Sem animação (ou com menos movimento) o card aparece pronto.
@@ -30,8 +33,7 @@ const txt = (x, y, s, size, fill, extra = '') => ({ x, y, s: String(s), size, fi
 const t = (...a) => { const o = txt(...a); used.add(o.s); return `<text x="${o.x}" y="${o.y}" font-size="${o.size}" fill="${o.fill}" ${o.extra}>${esc(o.s)}</text>`; };
 let used;
 
-async function svg(w, h, c, body, isSample) {
-  if (isSample) body += `<rect x="${w - 194}" y="10" width="182" height="24" rx="6" fill="${c.card}" stroke="${c.levels[3]}"/>` + t(w - 103, 27, 'Dados de exemplo', 14, c.text, 'text-anchor="middle"');
+async function svg(w, h, c, body) {
   const f = (await subsetFont(font, [...used].join('') || ' ', { targetFormat: 'woff2' })).toString('base64');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><style>@font-face{font-family:J;src:url(data:font/woff2;base64,${f}) format("woff2")}text{font-family:J,monospace}
 .a{animation:a 12s ease-out infinite backwards}@keyframes a{0%{opacity:0}5%,88%{opacity:1}94%,100%{opacity:0}}
@@ -108,16 +110,16 @@ function header(c, dark) {
 
 function about(c) {
   let out = t(40, 52, '$ git log --graph', 22, c.muted);
-  cfg.about.forEach((a, i) => {
+  about4.forEach((a, i) => {
     const y = 100 + i * 56, h = hash(a.message + a.date).slice(0, 7);
     if (i) out += anim([1, 2, 3].map(k => sq(49, y - 56 + k * 13, 8, c.levels[2])).join(''), .3 + i * .6 - .3);
     out += anim(sq(44, y - 14, 18, c.levels[i ? 2 : 3]) + t(86, y, h, 20, c.levels[3]) + t(196, y, (i ? '' : '(HEAD -> main) ') + a.message, 20, c.text) + t(1240, y, a.date, 18, c.muted, 'text-anchor="end"'), .3 + i * .6);
   });
-  return [1280, 100 + cfg.about.length * 56, out];
+  return [1280, 100 + about4.length * 56, out];
 }
 
 function stack(c) {
-  const list = cfg.stack.slice(0, 16);
+  const list = tools;
   let out = t(40, 50, 'Stack', 26, c.text);
   list.forEach((n, i) => { const x = 40 + (i % 8) * 151, y = 76 + Math.floor(i / 8) * 150;
     out += anim(`<rect x="${x}" y="${y}" width="140" height="134" rx="14" fill="${c.levels[0]}"/>` + icon(n, x + 44, y + 22, 52, c.text) + t(x + 70, y + 110, n, 16, c.text, 'text-anchor="middle"'), .2 + i * .18); });
@@ -127,10 +129,10 @@ function stack(c) {
 function stats(c) {
   const items = [['commits', data.commits], ['PRs', data.prs], ['issues', data.issues], ['estrelas', data.stars], ['repos', data.repos]];
   const max = Math.log1p(Math.max(1, ...items.map(i => i[1])));
-  let out = t(30, 46, 'Estatísticas', 24, c.text) + t(30, 70, `${data.followers} seguidores, commits do último ano`, 14, c.muted);
+  let out = t(30, 46, 'Estatísticas', 24, c.text) + t(30, 70, `${show(data.followers)} seguidores, commits do último ano`, 14, c.muted);
   items.forEach(([label, v], i) => { const n = v ? Math.max(1, Math.round(Math.log1p(v) / max * 9)) : 0, x = 48 + i * 116;
     for (let k = 0; k < n; k++) out += anim(sq(x + 20, 300 - k * 22, 20, c.levels[3]) + sq(x + 42, 300 - k * 22, 20, c.levels[3]), .2 + i * .2 + k * .1);
-    out += anim(t(x + 41, 312 - Math.max(n, 1) * 22, v, 22, c.text, 'text-anchor="middle"'), .4 + i * .2 + n * .1) + t(x + 41, 345, label, 15, c.muted, 'text-anchor="middle"'); });
+    out += anim(t(x + 41, 312 - Math.max(n, 1) * 22, show(v), 22, c.text, 'text-anchor="middle"'), .4 + i * .2 + n * .1) + t(x + 41, 345, label, 15, c.muted, 'text-anchor="middle"'); });
   return [630, 370, out];
 }
 
@@ -138,7 +140,7 @@ const shade = (c, i) => [c.levels[3], c.levels[4], c.levels[2], c.levels[1], c.m
 function languages(c) {
   const all = Object.entries(data.languages).sort((a, b) => b[1] - a[1]), sum = all.reduce((a, e) => a + e[1], 0);
   let out = t(30, 46, 'Linguagens', 24, c.text);
-  if (!sum) return [630, 370, out + t(30, 100, 'Sem código público ainda', 18, c.muted)];
+  if (!sum) return [630, 370, out + t(30, 100, sample ? 'Aguardando a primeira atualização' : 'Sem código público ainda', 18, c.muted)];
   const top = all.length > 5 ? [...all.slice(0, 4), ['Outras', all.slice(4).reduce((a, e) => a + e[1], 0)]] : all;
   const parts = top.map(([n, v]) => ({ n, p: v / sum * 100, q: Math.floor(v / sum * 100) }));
   const rest = 100 - parts.reduce((a, p) => a + p.q, 0);
@@ -164,7 +166,7 @@ function streak(c) {
     const lvl = x.count ? Math.ceil(x.count / max * 4) : 0;
     if (i >= best[0] && i < best[0] + best[1]) out += sq(px, py, 13, c.levels[0]) + anim(sq(px, py, 13, c.levels[4]), .5 + (i - best[0]) * Math.min(.2, 3 / best[1]));
     else out += sq(px, py, 13, c.levels[Math.min(lvl, 2)]); });
-  [['Contribuições', data.total, `${br(d[0].date)} a ${br(d.at(-1).date)}`], ['Sequência atual', `${cur} dias`, range(end - cur + 1, cur)], ['Maior sequência', `${best[1]} dias`, range(best[0], best[1])]]
+  [['Contribuições', show(data.total), `${br(d[0].date)} a ${br(d.at(-1).date)}`], ['Sequência atual', show(`${cur} dias`), range(end - cur + 1, cur)], ['Maior sequência', show(`${best[1]} dias`), range(best[0], best[1])]]
     .forEach(([l, v, s], i) => { const y = 50 + i * 82; out += anim(t(920, y, l, 15, c.muted) + t(920, y + 34, v, 30, c.text) + t(920, y + 55, s, 13, c.muted), .5 + i * .4); });
   return [1280, 290, out];
 }
@@ -186,11 +188,11 @@ function footer(c) {
 }
 
 await mkdir(new URL('profile/cards/', root), { recursive: true });
-async function card(id, make, isSample = false) {
+async function card(id, make) {
   for (const mode of ['light', 'dark']) {
     used = new Set();
     const c = cfg.colors[mode], [w, h, body] = make(c, mode === 'dark');
-    await writeFile(new URL(`profile/cards/${id}-${mode}.svg`, root), await svg(w, h, c, body, isSample));
+    await writeFile(new URL(`profile/cards/${id}-${mode}.svg`, root), await svg(w, h, c, body));
   }
 }
 const pic = (id, alt, width, url) => {
@@ -200,18 +202,18 @@ const pic = (id, alt, width, url) => {
 const rows = [];
 const row = (...a) => rows.push(`<p align="center">\n${a.join('\n')}\n</p>`);
 await card('header', header); row(pic('header', `${cfg.name}, ${cfg.role}, ${cfg.location}`, '80%'));
-await card('about', about); row(pic('about', 'Sobre mim: ' + cfg.about.map(a => `${a.message} (${a.date})`).join('; '), '80%'));
-await card('stack', stack); row(pic('stack', 'Stack: ' + cfg.stack.slice(0, 16).join(', '), '80%'));
-await card('stats', stats, sample); await card('languages', languages, sample);
-row(pic('stats', `Estatísticas do GitHub${sample ? ' (dados de exemplo)' : ''}`, '39%'), pic('languages', `Linguagens mais usadas${sample ? ' (dados de exemplo)' : ''}`, '39%'));
-await card('streak', streak, sample); row(pic('streak', `Sequência de contribuições${sample ? ' (dados de exemplo)' : ''}`, '80%'));
+await card('about', about); row(pic('about', 'Sobre mim: ' + about4.map(a => `${a.message} (${a.date})`).join('; '), '80%'));
+await card('stack', stack); row(pic('stack', 'Stack: ' + tools.join(', '), '80%'));
+await card('stats', stats); await card('languages', languages);
+row(pic('stats', `Estatísticas do GitHub`, '39%'), pic('languages', `Linguagens mais usadas`, '39%'));
+await card('streak', streak); row(pic('streak', `Sequência de contribuições`, '80%'));
 await card('projects', projectsHead); row(pic('projects', 'Projetos', '80%'));
 const ps = [];
-for (const [i, p] of projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c), !!p.example); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '39%', p.url)); }
+for (const [i, p] of projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c)); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '39%', p.url)); }
 row(...ps.slice(0, 2)); row(...ps.slice(2));
 const ls = [];
 for (const [i, l] of cfg.links.slice(0, 4).entries()) { await card(`link-${i + 1}`, c => link(l, c)); const u = l.url && l.url.includes('@') && !/^(http|mailto)/.test(l.url) ? 'mailto:' + l.url : l.url; ls.push(pic(`link-${i + 1}`, l.label, '18%', u)); }
 row(...ls);
 await card('footer', footer); row(pic('footer', 'git push origin main: Everything up-to-date (Tudo atualizado)', '80%'));
 await writeFile(new URL('README.md', root), rows.join('\n\n') + '\n');
-console.log(`Cards gerados (${sample ? 'dados de exemplo' : 'dados reais'}).`);
+console.log(`Cards gerados (${sample ? 'aguardando dados' : 'dados reais'}).`);
