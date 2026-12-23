@@ -1,0 +1,124 @@
+{
+  "username": "alynnetoscano",
+  "name": "Alynne Toscano",
+  "role": "Estudante de Sistemas de Informação",
+  "location": "Campina Grande, PB",
+  "photo": "profile/photo.jpg",
+  "photoCrop": null,
+  "about": [
+    {
+      "message": "feat: integrando MySQL ao SmartPark",
+      "date": "hoje"
+    },
+    {
+      "message": "study: programação em linguagem estruturada",
+      "date": "esta semana"
+    },
+    {
+      "message": "docs: publiquei o SmartPark no GitHub",
+      "date": "mês passado"
+    },
+    {
+      "message": "init: comecei em Sistemas de Informação",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    "Python",
+    "Java",
+    "JavaScript",
+    "HTML5",
+    "CSS",
+    "C",
+    "Node.js",
+    "MySQL"
+  ],
+  "projects": [
+    {
+      "name": "SmartPark",
+      "url": "https://github.com/alynnetoscano/Projeto-SmartPark-Sistema-de-Controle-de-Estacionamento-",
+      "description": "Sistema de controle de estacionamento",
+      "language": "Python",
+      "tags": [
+        "python",
+        "estacionamento"
+      ]
+    },
+    {
+      "name": "Perfil",
+      "url": "https://github.com/alynnetoscano/alynnetoscano",
+      "description": "README animado do meu perfil",
+      "language": "JavaScript",
+      "tags": [
+        "svg",
+        "nodejs"
+      ]
+    },
+    {
+      "name": "projeto-3",
+      "url": "",
+      "description": "Edite em profile/config.json",
+      "language": "Java",
+      "tags": [
+        "exemplo"
+      ],
+      "example": true
+    },
+    {
+      "name": "projeto-4",
+      "url": "",
+      "description": "Edite em profile/config.json",
+      "language": "HTML",
+      "tags": [
+        "exemplo"
+      ],
+      "example": true
+    }
+  ],
+  "links": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/alynnetoscano/"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/alynnetoscano"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/alynnetoscano/"
+    },
+    {
+      "label": "E-mail",
+      "url": "mailto:alynnetoscano@gmail.com"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "muted": "#7A5E5A",
+      "levels": [
+        "#F6E6E2",
+        "#FBD0C9",
+        "#F9ABA3",
+        "#F47C7C",
+        "#C9545C"
+      ]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "muted": "#A98F8B",
+      "levels": [
+        "#2A1817",
+        "#6B3333",
+        "#A84F51",
+        "#F47C7C",
+        "#FFB0A8"
+      ]
+    }
+  }
+}
