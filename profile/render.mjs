@@ -33,6 +33,7 @@ async function svg(w, h, c, body, isSample) {
 .a{animation:a 12s ease-out infinite backwards}@keyframes a{0%{opacity:0}5%,88%{opacity:1}94%,100%{opacity:0}}
 .n{opacity:.15;animation:n 12s infinite backwards}@keyframes n{0%{opacity:0}6%,18%{opacity:1}35%,88%{opacity:.15}95%,100%{opacity:0}}
 .s{opacity:0;animation:s 12s infinite backwards}@keyframes s{0%,3%{opacity:0}5%{opacity:.6}10%,100%{opacity:0}}
+.w{animation:w 2s ease-in-out infinite}@keyframes w{0%,50%,100%{transform:translateY(0)}20%{transform:translateY(-9px)}35%{transform:translateY(2px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${c.card}" stroke="${c.border}" stroke-width="2"/>${body}</svg>`;
 }
 
@@ -173,7 +174,7 @@ function project(p, c) {
   return [630, 240, anim(sq(30, 30, 22, c.levels[3]) + t(66, 49, p.name, 26, c.text), .2) + anim(lines.slice(0, 2).map((l, i) => t(30, 94 + i * 25, l.trim(), 18, c.muted)).join(''), .5)
     + anim(sq(30, 144, 14, brand(p.language, c.levels[3])) + t(54, 157, p.language, 16, c.text), .8) + anim(tags, 1.1)];
 }
-const link = (l, c) => [300, 90, anim(icon(l.label, 52, 28, 34, c.text) + t(104, 53, l.label, 24, c.text), .2) + Array.from({ length: 8 }, (_, i) => anim(sq(92 + i * 15, 72, 9, c.levels[1 + i % 4]), .4 + i * .1)).join('')];
+const link = (l, c) => [300, 90, anim(`<g class="w" style="animation-delay:${(cfg.links.indexOf(l) * .3).toFixed(1)}s">${icon(l.label, 52, 28, 34, c.text)}</g>` + t(104, 53, l.label, 24, c.text), .2) + Array.from({ length: 8 }, (_, i) => anim(sq(92 + i * 15, 72, 9, c.levels[1 + i % 4]), .4 + i * .1)).join('')];
 function footer(c) {
   let out = t(40, 46, '$ git push origin main', 22, c.text);
   for (let i = 0; i < 60; i++) out += sq(40 + i * 20, 66, 16, c.levels[0]) + anim(sq(40 + i * 20, 66, 16, c.levels[3]), .3 + i * .05);
@@ -194,19 +195,19 @@ const pic = (id, alt, width, url) => {
 };
 const rows = [];
 const row = (...a) => rows.push(`<p align="center">\n${a.join('\n')}\n</p>`);
-await card('header', header); row(pic('header', `${cfg.name}, ${cfg.role}, ${cfg.location}`, '100%'));
-await card('about', about); row(pic('about', 'Sobre mim: ' + cfg.about.map(a => `${a.message} (${a.date})`).join('; '), '100%'));
-await card('stack', stack); row(pic('stack', 'Stack: ' + cfg.stack.slice(0, 16).join(', '), '100%'));
+await card('header', header); row(pic('header', `${cfg.name}, ${cfg.role}, ${cfg.location}`, '80%'));
+await card('about', about); row(pic('about', 'Sobre mim: ' + cfg.about.map(a => `${a.message} (${a.date})`).join('; '), '80%'));
+await card('stack', stack); row(pic('stack', 'Stack: ' + cfg.stack.slice(0, 16).join(', '), '80%'));
 await card('stats', stats, sample); await card('languages', languages, sample);
-row(pic('stats', `Estatísticas do GitHub${sample ? ' (dados de exemplo)' : ''}`, '49%'), pic('languages', `Linguagens mais usadas${sample ? ' (dados de exemplo)' : ''}`, '49%'));
-await card('streak', streak, sample); row(pic('streak', `Sequência de contribuições${sample ? ' (dados de exemplo)' : ''}`, '100%'));
-await card('projects', projectsHead); row(pic('projects', 'Projetos', '100%'));
+row(pic('stats', `Estatísticas do GitHub${sample ? ' (dados de exemplo)' : ''}`, '39%'), pic('languages', `Linguagens mais usadas${sample ? ' (dados de exemplo)' : ''}`, '39%'));
+await card('streak', streak, sample); row(pic('streak', `Sequência de contribuições${sample ? ' (dados de exemplo)' : ''}`, '80%'));
+await card('projects', projectsHead); row(pic('projects', 'Projetos', '80%'));
 const ps = [];
-for (const [i, p] of cfg.projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c), !!p.example); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '49%', p.url)); }
+for (const [i, p] of cfg.projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c), !!p.example); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '39%', p.url)); }
 row(...ps.slice(0, 2)); row(...ps.slice(2));
 const ls = [];
-for (const [i, l] of cfg.links.slice(0, 4).entries()) { await card(`link-${i + 1}`, c => link(l, c)); const u = l.url && l.url.includes('@') && !/^(http|mailto)/.test(l.url) ? 'mailto:' + l.url : l.url; ls.push(pic(`link-${i + 1}`, l.label, '23%', u)); }
+for (const [i, l] of cfg.links.slice(0, 4).entries()) { await card(`link-${i + 1}`, c => link(l, c)); const u = l.url && l.url.includes('@') && !/^(http|mailto)/.test(l.url) ? 'mailto:' + l.url : l.url; ls.push(pic(`link-${i + 1}`, l.label, '18%', u)); }
 row(...ls);
-await card('footer', footer); row(pic('footer', 'git push origin main: Everything up-to-date (Tudo atualizado)', '100%'));
+await card('footer', footer); row(pic('footer', 'git push origin main: Everything up-to-date (Tudo atualizado)', '80%'));
 await writeFile(new URL('README.md', root), rows.join('\n\n') + '\n');
 console.log(`Cards gerados (${sample ? 'dados de exemplo' : 'dados reais'}).`);
