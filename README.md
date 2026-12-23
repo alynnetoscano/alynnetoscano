@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="80%" alt="Sobre mim: feat: integrando MySQL ao SmartPark (hoje); study: programação em linguagem estruturada (esta semana); docs: publiquei o SmartPark no GitHub (mês passado); init: comecei em Sistemas de Informação (2024)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/about-dark.svg"><img src="profile/cards/about-light.svg" width="80%" alt="Sobre mim: Atualiza main.py (09/12/2026); Atualiza o main.py (07/12/2026); Atualiza projeto: corrige relatório duplicado, erro no in... (07/12/2026); Corrige conexão com o banco e atualiza o projeto (06/12/2026)"></picture>
 </p>
 
 <p align="center">
