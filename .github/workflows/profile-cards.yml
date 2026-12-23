@@ -1,7 +1,7 @@
 name: profile-cards
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
   push:
     paths:

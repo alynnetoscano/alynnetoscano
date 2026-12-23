@@ -18,6 +18,10 @@ const data = raw ? JSON.parse(raw) : (() => {
   return { commits: 240, prs: 12, issues: 7, stars: 3, repos: 6, followers: 10, total, days, languages: { Python: 50, Java: 25, JavaScript: 15, HTML: 10 } };
 })();
 
+// Projetos: os 4 repositórios atualizados mais recentemente; o config.json só personaliza os textos.
+const projects = data.projects?.length
+  ? data.projects.map(r => { const mine = cfg.projects.find(p => p.url === r.url); return { ...r, description: r.description || 'Sem descrição ainda', language: r.language || 'Sem linguagem', ...mine }; })
+  : cfg.projects.filter(p => !p.example);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sq = (x, y, s, fill, extra = '') => `<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${s}" height="${s}" rx="${+(s * .22).toFixed(1)}" fill="${fill}"${extra}/>`;
 // Ciclo de 12s. Sem animação (ou com menos movimento) o card aparece pronto.
@@ -171,7 +175,7 @@ function project(p, c) {
   for (const w of words) (lines.at(-1) + w).length > 46 ? lines.push(w + ' ') : lines[lines.length - 1] += w + ' ';
   let x = 30, tags = '';
   for (const tag of p.tags.slice(0, 3)) { const w = tag.length * 9 + 22; tags += `<rect x="${x}" y="182" width="${w}" height="28" rx="7" fill="${c.levels[0]}"/>` + t(x + 11, 201, tag, 15, c.text); x += w + 10; }
-  return [630, 240, anim(sq(30, 30, 22, c.levels[3]) + t(66, 49, p.name, 26, c.text), .2) + anim(lines.slice(0, 2).map((l, i) => t(30, 94 + i * 25, l.trim(), 18, c.muted)).join(''), .5)
+  return [630, 240, anim(sq(30, 30, 22, c.levels[3]) + t(66, 49, p.name, Math.min(26, Math.floor(900 / p.name.length)), c.text), .2) + anim(lines.slice(0, 2).map((l, i) => t(30, 94 + i * 25, l.trim(), 18, c.muted)).join(''), .5)
     + anim(sq(30, 144, 14, brand(p.language, c.levels[3])) + t(54, 157, p.language, 16, c.text), .8) + anim(tags, 1.1)];
 }
 const link = (l, c) => [300, 90, anim(`<g class="w" style="animation-delay:${(cfg.links.indexOf(l) * .3).toFixed(1)}s">${icon(l.label, 52, 28, 34, c.text)}</g>` + t(104, 53, l.label, 24, c.text), .2) + Array.from({ length: 8 }, (_, i) => anim(sq(92 + i * 15, 72, 9, c.levels[1 + i % 4]), .4 + i * .1)).join('')];
@@ -203,7 +207,7 @@ row(pic('stats', `Estatísticas do GitHub${sample ? ' (dados de exemplo)' : ''}`
 await card('streak', streak, sample); row(pic('streak', `Sequência de contribuições${sample ? ' (dados de exemplo)' : ''}`, '80%'));
 await card('projects', projectsHead); row(pic('projects', 'Projetos', '80%'));
 const ps = [];
-for (const [i, p] of cfg.projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c), !!p.example); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '39%', p.url)); }
+for (const [i, p] of projects.slice(0, 4).entries()) { await card(`project-${i + 1}`, c => project(p, c), !!p.example); ps.push(pic(`project-${i + 1}`, `${p.name}: ${p.description}`, '39%', p.url)); }
 row(...ps.slice(0, 2)); row(...ps.slice(2));
 const ls = [];
 for (const [i, l] of cfg.links.slice(0, 4).entries()) { await card(`link-${i + 1}`, c => link(l, c)); const u = l.url && l.url.includes('@') && !/^(http|mailto)/.test(l.url) ? 'mailto:' + l.url : l.url; ls.push(pic(`link-${i + 1}`, l.label, '18%', u)); }
