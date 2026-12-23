@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="39%" alt="Estatísticas do GitHub (dados de exemplo)"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="39%" alt="Linguagens mais usadas (dados de exemplo)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="39%" alt="Estatísticas do GitHub"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="39%" alt="Linguagens mais usadas"></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="80%" alt="Sequência de contribuições (dados de exemplo)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="80%" alt="Sequência de contribuições"></picture>
 </p>
 
 <p align="center">
@@ -25,7 +25,6 @@
 
 <p align="center">
 <a href="https://github.com/alynnetoscano/Projeto-SmartPark-Sistema-de-Controle-de-Estacionamento-"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-1-dark.svg"><img src="profile/cards/project-1-light.svg" width="39%" alt="SmartPark: Sistema de controle de estacionamento"></picture></a>
-<a href="https://github.com/alynnetoscano/alynnetoscano"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-2-dark.svg"><img src="profile/cards/project-2-light.svg" width="39%" alt="Perfil: README animado do meu perfil"></picture></a>
 </p>
 
 <p align="center">
